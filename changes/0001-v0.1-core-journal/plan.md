@@ -145,3 +145,13 @@ app/                         Expo project (Android package: dev.repline.app, nam
 - **AC8:** the owner checks Health Connect on the daily phone, using a short script in the PR.
 - **AC12:** `git ls-files | grep -Ei '\.csv$|keystore|\.env'` returns nothing, and the hook blocked a test commit.
 - **Measured** (sdlc README): plan approval → merged PR time; whether the first pass merged; whether the diff still matches this plan.
+
+## Changes made during Build (kept in step with the code)
+| # | Change | Why |
+|---|---|---|
+| B1 | Android builds run from a short-path mirror (`D:\rl\app`); Metro still serves JS from the repo | React Native's CMake builds exceed Windows' 260-character path limit under `D:\ANUPAM\PROJECTS\Repline\opengym-prototype`. Enabling long paths is a system setting needing admin rights, so it was not changed. A `subst` drive alias failed because Node resolves it back to the real path |
+| B2 | Removed unused template packages: react-native-gesture-handler, react-native-reanimated, react-native-worklets, react-native-web, react-dom, @expo/ui, expo-glass-effect, expo-device | All optional for expo-router and unused by Repline. Fewer native libraries means less to keep current, and gesture-handler's code generation also hit the path limit. expo-router still installs gesture-handler, reanimated and worklets as its own dependencies, so `package.json` `expo.autolinking.exclude` keeps them out of the native build (only expo-router's unused JS stack and drawer load them) |
+| B3 | Screens read data through a small store (`data/store.tsx`: synchronous repository reads plus a revision counter) instead of Drizzle's `useLiveQuery` | Repositories return composed objects (a workout with its exercises and sets), which `useLiveQuery` can't observe. Every write goes through `useMutate()`, which refreshes the reads |
+| B4 | `eslint-import-resolver-typescript` added as a top-level dev dependency | npm 12 nests it inside eslint-config-expo, so eslint-plugin-import fell back to loading the TypeScript compiler as a resolver and crashed |
+| B5 | Imported Hevy sets use the workout's `start_time` as `completed_at` (spec §3.4) | First draft used the end time. Corrected to match the spec |
+| B6 | Offline estimate attempts are re-checked every 30 s (not "now") | Avoids a tight retry loop when the phone reports a network that can't reach the provider. The attempt count is still not used up |

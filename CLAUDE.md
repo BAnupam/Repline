@@ -6,7 +6,8 @@ A phone-first, offline training and food journal. `main` holds the HTML design p
 - `npm run check`: typecheck, lint and unit tests. Must pass before you say anything is done. Paste the output.
 - `npm test -- <pattern>`: run some of the tests.
 - `npm run deps`: SDK compatibility check, expo-doctor and outdated packages.
-- `npx expo run:android`: build and install the dev build on the USB phone (ANDROID_HOME = `%LOCALAPPDATA%\Android\Sdk`).
+- Android dev build (Windows path limit, plan.md B1): `robocopy . D:\rl\app /MIR /XD node_modules android ios .expo`, then in `D:\rl\app`: `npm ci` and `npx expo run:android --no-bundler` (ANDROID_HOME = `%LOCALAPPDATA%\Android\Sdk`). Run Metro (`npx expo start`) from this repo's `app/`.
+- `npx tsx scripts/verify-hevy.ts <csv>`: AC1 import proof against a Hevy export kept outside the repo.
 - `npx expo install <pkg>`: the only way to add an Expo or React Native package. Other packages: `npm i <pkg>@latest`.
 
 ## Architecture (`app/src`)

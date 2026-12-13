@@ -4,6 +4,7 @@
 import { SAMPLE_HEVY_CSV } from '../domain/hevy/__fixtures__/sample-hevy';
 import { createCustomExercise, searchExercises, seedLibrary } from './repos/exercises';
 import { buildExport } from './repos/export';
+import { enqueueHealth, pendingHealth } from './repos/health-outbox';
 import { importHevyCsv } from './repos/hevy-import';
 import { attentionMeals, createPendingMeal, dayTotals, deleteMeal, dueJobs, getMeal, mealsForDate, saveMeal, updateJob } from './repos/meals';
 import { ensureDeviceId, getSetting, setSetting } from './repos/settings';
@@ -138,5 +139,22 @@ describe('export (AC10)', () => {
     expect(out.settings.find((s) => s.key === 'ai')).toBeTruthy();
     expect(JSON.stringify(out)).not.toMatch(/apiKey|AIza|sk-/);
     expect(searchExercises(ctx, 'squat').map((e) => e.name)).toEqual(['Squat (Barbell)', 'Air Squat']);
+  });
+});
+
+describe('Health Connect outbox (AC8 rules)', () => {
+  it('queues writes only when Health Connect is on, one entry per record, latest op wins', () => {
+    const ctx = makeTestCtx();
+    enqueueHealth(ctx, 'meal', 'm1', 'upsert');
+    expect(pendingHealth(ctx)).toHaveLength(0);
+
+    setSetting(ctx, 'healthConnect', { enabled: true, lastError: null });
+    enqueueHealth(ctx, 'meal', 'm1', 'upsert');
+    enqueueHealth(ctx, 'meal', 'm1', 'delete');
+    enqueueHealth(ctx, 'workout', 'w1', 'upsert');
+    expect(pendingHealth(ctx).map((p) => [p.kind, p.entityId, p.op])).toEqual([
+      ['meal', 'm1', 'delete'],
+      ['workout', 'w1', 'upsert'],
+    ]);
   });
 });
