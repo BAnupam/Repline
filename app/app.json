@@ -52,7 +52,8 @@
           }
         }
       ],
-      "./modules/repline-health/app.plugin.js"
+      "./modules/repline-health/app.plugin.js",
+      "expo-asset"
     ],
     "experiments": {
       "typedRoutes": true,

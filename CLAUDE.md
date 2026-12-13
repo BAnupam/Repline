@@ -30,6 +30,8 @@ A phone-first, offline training and food journal. `main` holds the HTML design p
 Use the newest stable version of everything. If the newest version can't be used, record why here:
 - **React Native 0.88, not 0.89:** the latest stable Expo (SDK 58) bundles 0.88. Revisit when Expo SDK 59 is stable.
 - **JDK 17:** required by React Native and Gradle on SDK 58.
+- **React 19.3.0, not 19.3.1:** Expo SDK 58 pins React to match React Native 0.88's renderer.
+- **TypeScript 6.0, not 7:** the latest typescript-eslint (8.75) supports TypeScript below 6.1 only. Revisit when it supports 7.
 - **ESLint 9.39, not 10:** `eslint-config-expo` 58 bundles an `eslint-plugin-react` that crashes on ESLint 10. Revisit with the next eslint-config-expo.
 - **Health Connect** uses our own module (`app/modules/repline-health`), not `react-native-health-connect`, whose latest major needs RN 0.89.
 
