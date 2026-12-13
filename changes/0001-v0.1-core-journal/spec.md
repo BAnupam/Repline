@@ -1,6 +1,6 @@
 # Spec 0001: Repline v0.1, core journal on Android
 
-**Author:** Claude · **Owner:** repo owner · **Status:** Draft, awaiting owner sign-off
+**Author:** Claude · **Owner:** repo owner · **Status:** Signed off by owner, 2026-12-13 (with option A: v0.1 runs on the phone only, and the owner's own sync backend comes in change 0002)
 **Implements:** [intent.md](./intent.md) (Accepted 2026-12-13) · **Design reference:** the prototype on `main` (`app.js`, `refinement.css`)
 
 This spec covers **what** v0.1 does and how to tell it's done. **How** it gets built (files, libraries, order of work) belongs in `plan.md`.
@@ -54,7 +54,7 @@ The prototype's journal model is kept: everything is an entry on a **local date*
 - **The tables are normalised relational design.** Workout → exercises → sets is split into separate tables rather than one blob per workout. That makes set-level questions cheap: "last time for this exercise", volume per exercise, and later personal records and progress charts.
   - The prototype stored each workout as one JSON document, and so does upstream openGym. That's simpler, but those queries then mean loading every workout.
 - **What a backend adds:** a copy of your data off the phone (backup), several devices, the read-only web view you mentioned, and sharing between friends later. In this design, the backend is a **sync API plus a server database**, and the phone's database stays the working copy.
-- **When the backend arrives** is the owner's decision. The options are listed in the review reply. This spec makes v0.1's data ready for it either way: UUIDs, timestamps, tombstones and a device id.
+- **Decision (owner, option A):** v0.1 runs on the phone only. Change **0002** adds Repline's own sync backend: a TypeScript API, Google sign-in verified on the server, a server database and a sync protocol, with its own intent, spec and plan. Until then, JSON export is the backup. v0.1's data is ready for that sync: UUIDs, timestamps, tombstones and a device id.
 
 ## 3. Screens and behaviour
 
