@@ -84,8 +84,15 @@ function Editor({ meal, source, params }: { meal: MealWithItems | null; source: 
     setAdjusting(true);
     setError(null);
     const ai = settings.ai;
-    const image = meal?.job?.requestImagePath ? await readBase64(meal.job.requestImagePath) : null;
-    const out = await estimateMeal(ai.provider, await getApiKey(ai.provider), ai.model, { text: adjust.trim(), imageBase64Jpeg: image, mealType, currentItems: items.map(toEstimate) });
+    let out: Awaited<ReturnType<typeof estimateMeal>>;
+    try {
+      // The photo may already be cleaned up; adjust from the text and current items then.
+      const image = meal?.job?.requestImagePath ? await readBase64(meal.job.requestImagePath).catch(() => null) : null;
+      out = await estimateMeal(ai.provider, await getApiKey(ai.provider), ai.model, { text: adjust.trim(), imageBase64Jpeg: image, mealType, currentItems: items.map(toEstimate) });
+    } catch {
+      setAdjusting(false);
+      return setError('Could not reach the AI provider. Try again in a moment.');
+    }
     setAdjusting(false);
     if (!out.ok) return setError(out.error.message);
     setItems(out.estimate.items.map(fromEstimate));

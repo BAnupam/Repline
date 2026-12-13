@@ -27,7 +27,12 @@ export default function SettingsScreen() {
 
   const toggleHc = async (on: boolean) => {
     if (!on) return mutate((c) => setSetting(c, 'healthConnect', { enabled: false, lastError: null }));
-    const status = await hcStatus();
+    let status: Awaited<ReturnType<typeof hcStatus>>;
+    try {
+      status = await hcStatus();
+    } catch {
+      return Alert.alert('Health Connect not available', 'Repline could not reach Health Connect on this phone.');
+    }
     setHc(status);
     if (status === 'not_installed' || status === 'update_required')
       return Alert.alert('Health Connect needed', 'Install or update Health Connect from the Play Store, then turn this on again.', [
@@ -35,7 +40,7 @@ export default function SettingsScreen() {
         { text: 'Open Play Store', onPress: hcOpenStore },
       ]);
     if (status !== 'available') return Alert.alert('Health Connect not available', 'This phone does not support Health Connect.');
-    const granted = await hcRequestPermissions();
+    const granted = await hcRequestPermissions().catch(() => false);
     if (!granted) return Alert.alert('Permission not granted', 'Repline needs permission to write exercise sessions and nutrition.');
     mutate((c) => setSetting(c, 'healthConnect', { enabled: true, lastError: null }));
     flushHealthOutbox(ctx);
