@@ -1,5 +1,5 @@
 /** Small, themed building blocks. Screens compose these instead of styling raw views. */
-import { ReactNode, useState } from 'react';
+import { createContext, ReactNode, useContext, useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, StyleProp, Text, TextInput, TextInputProps, TextStyle, View, ViewProps, ViewStyle } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -88,19 +88,23 @@ export function Button({
   );
 }
 
+/** True inside a Row: fields then share the row's width; in a column they keep their height. */
+const InRow = createContext(false);
+
 export function Row({ children, style, gap, ...rest }: ViewProps & { children: ReactNode; gap?: number }) {
   const t = useTheme();
   return (
     <View {...rest} style={[{ flexDirection: 'row', alignItems: 'center', gap: gap ?? t.space.md }, style]}>
-      {children}
+      <InRow.Provider value={true}>{children}</InRow.Provider>
     </View>
   );
 }
 
 export function Field({ label, style, ...props }: TextInputProps & { label: string; style?: StyleProp<TextStyle> }) {
   const t = useTheme();
+  const inRow = useContext(InRow);
   return (
-    <View style={{ gap: t.space.xs, flex: 1 }}>
+    <View style={[{ gap: t.space.xs }, inRow && { flex: 1 }]}>
       <T kind="small">{label}</T>
       <TextInput
         accessibilityLabel={label}
