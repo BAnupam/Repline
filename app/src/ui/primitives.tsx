@@ -1,15 +1,18 @@
 /** Small, themed building blocks. Screens compose these instead of styling raw views. */
 import { createContext, ReactNode, useContext, useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, StyleProp, Text, TextInput, TextInputProps, TextStyle, View, ViewProps, ViewStyle } from 'react-native';
+import { HeaderHeightContext } from 'expo-router/react-navigation';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { useTheme } from './theme';
 
 export function Screen({ children, scroll = true }: { children: ReactNode; scroll?: boolean }) {
   const t = useTheme();
+  // Under a navigation header the header already clears the status bar.
+  const headerHeight = useContext(HeaderHeightContext);
   const inner = <View style={{ padding: t.space.lg, gap: t.space.lg, paddingBottom: t.space.xxl * 2 }}>{children}</View>;
   return (
-    <SafeAreaView edges={['top']} style={{ flex: 1, backgroundColor: t.colors.bg }}>
+    <SafeAreaView edges={headerHeight ? [] : ['top']} style={{ flex: 1, backgroundColor: t.colors.bg }}>
       {scroll ? <ScrollView keyboardShouldPersistTaps="handled">{inner}</ScrollView> : inner}
     </SafeAreaView>
   );

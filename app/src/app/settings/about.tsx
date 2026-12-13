@@ -1,5 +1,5 @@
 import Constants from 'expo-constants';
-import { Linking } from 'react-native';
+import { openLink } from '@/services/links';
 
 import { Button, Card, Em, Screen, T } from '@/ui/primitives';
 
@@ -17,7 +17,7 @@ export default function About() {
       <Card>
         <T kind="heading">Credits</T>
         <T kind="body">Exercise library: free-exercise-db by yuhonas, released into the public domain (Unlicense). Images are loaded from its GitHub repository.</T>
-        <Button kind="quiet" label="free-exercise-db on GitHub" onPress={() => Linking.openURL('https://github.com/yuhonas/free-exercise-db')} />
+        <Button kind="quiet" label="free-exercise-db on GitHub" onPress={() => openLink('https://github.com/yuhonas/free-exercise-db')} />
         <T kind="body">Inspired by openGym. Built with Expo, React Native and Drizzle ORM; their open-source licences apply.</T>
       </Card>
     </Screen>

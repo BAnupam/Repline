@@ -1,4 +1,4 @@
-import { Linking } from 'react-native';
+import { openLink } from '@/services/links';
 import { useEffect, useState } from 'react';
 
 import { setSetting } from '@/data/repos/settings';
@@ -76,7 +76,7 @@ export default function AiSettings() {
             />
           ) : null}
         </Row>
-        <Button kind="quiet" label={`Get a key (${new URL(info.keyUrl).host})`} onPress={() => Linking.openURL(info.keyUrl)} />
+        <Button kind="quiet" label={`Get a key (${new URL(info.keyUrl).host})`} onPress={() => openLink(info.keyUrl)} />
       </Card>
 
       <Card>

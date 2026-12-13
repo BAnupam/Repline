@@ -135,7 +135,7 @@ function Editor({ meal, source, params }: { meal: MealWithItems | null; source: 
 
   return (
     <Screen>
-      <Stack.Screen options={{ title: isNew(meal) ? 'New meal' : pending ? 'Review estimate' : 'Edit meal' }} />
+      <Stack.Screen options={{ title: isNew(meal) ? 'New meal' : pending && !manual ? 'Review estimate' : pending ? 'Fill in meal' : 'Edit meal' }} />
       {meal?.thumbPath || source?.thumbPath ? <Image source={{ uri: (meal?.thumbPath ?? source?.thumbPath)! }} style={{ height: 160, borderRadius: t.radius.lg }} contentFit="cover" accessibilityLabel="Meal photo" /> : null}
       {meal?.description ? <T kind="muted">“{meal.description}”</T> : null}
 
