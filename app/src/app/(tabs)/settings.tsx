@@ -40,7 +40,12 @@ export default function SettingsScreen() {
         { text: 'Open Play Store', onPress: hcOpenStore },
       ]);
     if (status !== 'available') return Alert.alert('Health Connect not available', 'This phone does not support Health Connect.');
-    const granted = await hcRequestPermissions().catch(() => false);
+    let granted: boolean;
+    try {
+      granted = await hcRequestPermissions();
+    } catch (e) {
+      return Alert.alert('Could not ask Health Connect', e instanceof Error ? e.message : String(e));
+    }
     if (!granted) return Alert.alert('Permission not granted', 'Repline needs permission to write exercise sessions and nutrition.');
     mutate((c) => setSetting(c, 'healthConnect', { enabled: true, lastError: null }));
     flushHealthOutbox(ctx);

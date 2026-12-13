@@ -1,6 +1,6 @@
 package dev.repline.health
 
-import android.app.Activity
+import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import androidx.health.connect.client.HealthConnectClient
@@ -12,7 +12,8 @@ import androidx.health.connect.client.records.NutritionRecord
 import androidx.health.connect.client.records.metadata.Metadata
 import androidx.health.connect.client.units.Energy
 import androidx.health.connect.client.units.Mass
-import expo.modules.kotlin.Promise
+import expo.modules.kotlin.activityresult.AppContextActivityResultContract
+import expo.modules.kotlin.activityresult.AppContextActivityResultLauncher
 import expo.modules.kotlin.exception.CodedException
 import expo.modules.kotlin.functions.Coroutine
 import expo.modules.kotlin.modules.Module
@@ -20,6 +21,15 @@ import expo.modules.kotlin.modules.ModuleDefinition
 import expo.modules.kotlin.records.Field
 import expo.modules.kotlin.records.Record
 import java.time.OffsetDateTime
+import kotlin.coroutines.resume
+import kotlinx.coroutines.suspendCancellableCoroutine
+
+/** Wraps the Health Connect permission contract for Expo's activity-result API (its input type must be Serializable; ArrayList is). */
+private class HealthPermissionsContract : AppContextActivityResultContract<ArrayList<String>, Set<String>> {
+  private val contract = PermissionController.createRequestPermissionResultContract()
+  override fun createIntent(context: Context, input: ArrayList<String>): Intent = contract.createIntent(context, input.toSet())
+  override fun parseResult(input: ArrayList<String>, resultCode: Int, intent: Intent?): Set<String> = contract.parseResult(resultCode, intent)
+}
 
 class SessionArgs : Record {
   @Field val clientRecordId: String = ""
@@ -52,8 +62,7 @@ class ReplineHealthModule : Module() {
     HealthPermission.getWritePermission(ExerciseSessionRecord::class),
     HealthPermission.getWritePermission(NutritionRecord::class),
   )
-  private val requestCode = 0x4C3
-  private var pendingPermission: Promise? = null
+  private lateinit var permissionLauncher: AppContextActivityResultLauncher<ArrayList<String>, Set<String>>
 
   private val context get() = appContext.reactContext ?: throw CodedException("ERR_NO_CONTEXT", "No Android context", null)
   private fun client() = HealthConnectClient.getOrCreate(context)
@@ -73,23 +82,26 @@ class ReplineHealthModule : Module() {
       client().permissionController.getGrantedPermissions().containsAll(permissions)
     }
 
-    AsyncFunction("requestWritePermissions") { promise: Promise ->
-      val activity = appContext.currentActivity
-      if (activity == null) {
-        promise.resolve(false)
-        return@AsyncFunction
+    // Already granted (e.g. in Health Connect's own settings): no screen needed.
+    // Otherwise show Health Connect's permission screen. Errors reach JS with their real message.
+    AsyncFunction("requestWritePermissions") Coroutine { ->
+      if (client().permissionController.getGrantedPermissions().containsAll(permissions)) return@Coroutine true
+      if (android.os.Build.VERSION.SDK_INT >= 34) {
+        // Android 14+: health permissions are platform runtime permissions. Ask through Expo's
+        // permission service, which receives the system's answer (the activity-result route doesn't).
+        val perms = requireNotNull(appContext.permissions) { "Permissions service unavailable" }
+        suspendCancellableCoroutine<Unit> { cont ->
+          perms.askForPermissions({ if (cont.isActive) cont.resume(Unit) }, *permissions.toTypedArray())
+        }
+      } else {
+        // Android 13 and below: Health Connect's own app shows the screen and returns an activity result.
+        permissionLauncher.launch(ArrayList(permissions))
       }
-      pendingPermission?.resolve(false)
-      pendingPermission = promise
-      val intent = PermissionController.createRequestPermissionResultContract().createIntent(activity, permissions)
-      activity.startActivityForResult(intent, requestCode)
+      client().permissionController.getGrantedPermissions().containsAll(permissions)
     }
 
-    OnActivityResult { _: Activity, payload ->
-      if (payload.requestCode != requestCode) return@OnActivityResult
-      val granted = PermissionController.createRequestPermissionResultContract().parseResult(payload.resultCode, payload.data)
-      pendingPermission?.resolve(granted.containsAll(permissions))
-      pendingPermission = null
+    RegisterActivityContracts {
+      permissionLauncher = registerForActivityResult(HealthPermissionsContract())
     }
 
     AsyncFunction("upsertExerciseSession") Coroutine { s: SessionArgs ->
