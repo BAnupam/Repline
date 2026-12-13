@@ -1,6 +1,6 @@
 # Intent 0001: Repline v0.1, core journal on Android
 
-**Author:** Claude (drafted from the discovery interview, 2026-12-13) · **Owner:** repo owner · **Status:** Draft, awaiting owner review
+**Author:** Claude (drafted from the discovery interview, 2026-12-13) · **Owner:** repo owner · **Status:** Accepted by owner, 2026-12-13
 
 ## Problem
 
@@ -59,4 +59,4 @@ An Android app the owner can install on their own phone and use **every day from
 
 ## Open questions
 
-None. Ready for the owner to accept.
+None. Accepted. Next artifact: [spec.md](./spec.md).
