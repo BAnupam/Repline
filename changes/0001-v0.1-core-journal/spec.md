@@ -95,7 +95,7 @@ The prototype's journal model is kept: everything is an entry on a **local date*
   - **Save as routine / update routine** is offered.
 - **Discard:** needs confirmation. Status becomes `discarded`, and the workout is hidden from history.
 - **Persistence:** every logged set or edit is written to the database immediately. If the app is killed mid-workout, it reopens to the same workout and set, with the rest timer worked out from `completed_at`.
-- **Workout detail (history):** each exercise and its sets. Title, notes and sets can be edited. Delete has 10 s undo.
+- **Workout detail (history):** each exercise and its sets. Title, notes and sets can be edited. Delete has 10 s undo. **Save as routine** is added by spec 0003.
 
 ### 3.3 Exercise library
 - The bundled list is **free-exercise-db** (public domain, about 800 exercises): name, equipment, primary muscle, kind, and image paths.

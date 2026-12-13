@@ -1,6 +1,6 @@
 # Intent 0003: save any past workout as a routine
 
-**Status:** Draft (awaiting owner)
+**Status:** Accepted (owner, 2026-12-13)
 **Change number:** 0002 is reserved for sync (spec 0001 §2), so this is 0003.
 
 ## Problem

@@ -1,6 +1,6 @@
 # Spec 0003: save any past workout as a routine
 
-**Status:** Draft (awaiting owner sign-off)
+**Status:** Signed off (owner, 2026-12-13)
 **Implements:** `intent.md` (0003). **Adds to:** spec 0001 §3.2 (Workout detail). Spec 0001 §3.4 (Hevy import) is unchanged.
 
 ## Behaviour

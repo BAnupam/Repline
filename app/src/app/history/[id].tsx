@@ -3,8 +3,8 @@ import { useState } from 'react';
 import { Alert } from 'react-native';
 
 import { enqueueHealth } from '@/data/repos/health-outbox';
-import { deleteWorkout, restoreWorkout, updateWorkoutMeta } from '@/data/repos/workouts';
-import { useMutate } from '@/data/store';
+import { deleteWorkout, restoreWorkout, routineByName, saveWorkoutAsRoutine, updateWorkoutMeta } from '@/data/repos/workouts';
+import { useCtx, useMutate } from '@/data/store';
 import { secondsBetween, toLocalDate } from '@/domain/dates';
 import { volumeKg } from '@/domain/workout';
 import { formatDay } from '@/features/common/DateHeader';
@@ -22,6 +22,8 @@ export default function WorkoutDetail() {
   const undo = useUndo();
   const [title, setTitle] = useState<string | null>(null);
   const [notes, setNotes] = useState<string | null>(null);
+  const [saved, setSaved] = useState<string | null>(null);
+  const ctx = useCtx();
   if (!view) return null;
   const w = view.detail.workout;
   const sets = view.detail.exercises.flatMap((e) => e.sets);
@@ -47,6 +49,26 @@ export default function WorkoutDetail() {
     router.back();
   };
 
+  // Spec 0003: save this workout as a routine; ask first if one with the same name exists.
+  const canSave = w.status === 'completed' && sets.some((s) => s.completedAt);
+  const saveAsRoutine = () => {
+    const save = (replaceId: string | null) => {
+      try {
+        mutate((c) => saveWorkoutAsRoutine(c, id, replaceId));
+        setSaved(replaceId ? 'Routine updated.' : 'Saved as a routine.');
+      } catch (e) {
+        Alert.alert('Could not save the routine', e instanceof Error ? e.message : String(e));
+      }
+    };
+    const existing = routineByName(ctx, w.title);
+    if (!existing) return save(null);
+    Alert.alert('Routine already exists', `A routine called “${existing.name}” already exists.`, [
+      { text: 'Cancel', style: 'cancel' },
+      { text: 'Save as new', onPress: () => save(null) },
+      { text: 'Replace it', onPress: () => save(existing.id) },
+    ]);
+  };
+
   return (
     <Screen>
       <T kind="eyebrow">
@@ -61,6 +83,8 @@ export default function WorkoutDetail() {
         </T>
       </Card>
       <TableView view={view} onLogged={() => fromApp && mutate((ctx) => enqueueHealth(ctx, 'workout', id, 'upsert'))} />
+      {canSave ? <Button label="Save as routine" onPress={saveAsRoutine} /> : null}
+      {saved ? <T kind="muted">{saved}</T> : null}
       <Button kind="danger" label="Delete workout" onPress={() => Alert.alert('Delete workout?', w.title, [{ text: 'Cancel', style: 'cancel' }, { text: 'Delete', style: 'destructive', onPress: remove }])} />
     </Screen>
   );

@@ -1,6 +1,6 @@
 # Plan 0003: save any past workout as a routine
 
-**Status:** Draft (awaiting owner approval). **Branch:** `change/0003-save-workout-as-routine` from `app`.
+**Status:** Approved (owner, 2026-12-13). **Branch:** `change/0003-save-workout-as-routine` from `app`.
 
 ## Files
 | File | Change |

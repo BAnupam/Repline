@@ -1,7 +1,7 @@
 /** Workouts, their exercises and sets. Soft delete everywhere. */
 import { and, asc, desc, eq, inArray, isNotNull, isNull, ne } from 'drizzle-orm';
 
-import { lastTimeSets, LoggedSet, planSets, SetValues } from '../../domain/workout';
+import { lastTimeSets, LoggedSet, planSets, routineFromWorkout, SetValues } from '../../domain/workout';
 import { Conn, Ctx, nowIso, stamps } from '../context';
 import { routine, routineExercise, routineSet, workout, workoutExercise, workoutSet } from '../schema';
 
@@ -324,6 +324,23 @@ export function saveRoutine(
     out = run(tx);
   });
   return out;
+}
+
+/** The routine (not deleted, any source) with exactly this name, if there is one. */
+export function routineByName(ctx: Ctx, name: string): RoutineRow | undefined {
+  return ctx.db.select().from(routine).where(and(eq(routine.name, name.trim()), isNull(routine.deletedAt))).get();
+}
+
+/**
+ * Save a workout as a routine named after it (spec 0003). replaceId: that routine's contents are replaced;
+ * null: a new routine. Returns the routine id.
+ */
+export function saveWorkoutAsRoutine(ctx: Ctx, workoutId: string, replaceId: string | null): string {
+  const detail = getWorkoutDetail(ctx, workoutId);
+  if (!detail) throw new Error('Workout not found');
+  const exercises = routineFromWorkout(detail.exercises);
+  if (!exercises.length) throw new Error('This workout has no completed sets');
+  return saveRoutine(ctx, replaceId, detail.workout.title, exercises);
 }
 
 export function deleteRoutine(ctx: Ctx, id: string) {
