@@ -44,7 +44,7 @@ export function NutritionCard({ totals, targets, pending }: { totals: Totals; ta
       </Row>
       {pending > 0 ? (
         <T kind="small">
-          {pending} {pending === 1 ? 'meal is' : 'meals are'} not counted until you review or fill them in.
+          {pending === 1 ? '1 meal is not counted until you review or fill it in.' : `${pending} meals are not counted until you review or fill them in.`}
         </T>
       ) : null}
     </Card>
