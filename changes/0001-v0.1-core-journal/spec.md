@@ -23,6 +23,10 @@ The prototype's journal model is kept: everything is an entry on a **local date*
 - `local_date` is `YYYY-MM-DD` in the phone's time zone at the moment of logging. Never use UTC dates for days; that was a prototype bug.
 - Weights are stored in **kg**, distance in **metres**, duration in **seconds**, energy in **kcal**, macros in **grams**.
 - Every write that changes more than one row runs in one transaction.
+- **Ready for sync (review comment 1):** every user-data table also has `created_at`, `updated_at` and `deleted_at`.
+  - Deleting an entry sets `deleted_at` (a tombstone) instead of removing the row, so a future sync can send deletions too.
+  - The app generates one `device_id` on first launch and stores it.
+  - These columns and the UUID ids are what a later sync backend needs. See §2.1.
 
 | Table | Key fields |
 |---|---|
@@ -42,6 +46,15 @@ The prototype's journal model is kept: everything is an entry on a **local date*
 - **Meal totals:** a meal's totals always equal the sum of its items, recalculated whenever items are saved.
 - **Only one active workout** may exist at a time.
 - **The API key is never stored in SQLite.** It lives in Android's encrypted secure storage.
+
+### 2.1 Architecture: why the data lives on the phone first, and where the backend fits
+
+- **The pattern is called local-first, or offline-first with sync.** It's the standard design for mobile apps that must work without signal. The database on the phone is what the screens read and write. A backend, when there is one, syncs with it in the background.
+  - The alternative, where the backend is the only source of truth and the phone just displays it, can't meet the intent's "logging must work in a gym with no signal".
+- **The tables are normalised relational design.** Workout → exercises → sets is split into separate tables rather than one blob per workout. That makes set-level questions cheap: "last time for this exercise", volume per exercise, and later personal records and progress charts.
+  - The prototype stored each workout as one JSON document, and so does upstream openGym. That's simpler, but those queries then mean loading every workout.
+- **What a backend adds:** a copy of your data off the phone (backup), several devices, the read-only web view you mentioned, and sharing between friends later. In this design, the backend is a **sync API plus a server database**, and the phone's database stays the working copy.
+- **When the backend arrives** is the owner's decision. The options are listed in the review reply. This spec makes v0.1's data ready for it either way: UUIDs, timestamps, tombstones and a device id.
 
 ## 3. Screens and behaviour
 
@@ -132,6 +145,18 @@ The prototype's journal model is kept: everything is an entry on a **local date*
   - The draft is saved straight away as `pending_estimate` with its description and thumbnail. It appears in the day view with a "Waiting for estimate" badge, and 0 kcal is counted until it's estimated.
   - The `ai_job` queue retries when the app is in the foreground and online: up to 3 attempts, then `failed`.
   - When an estimate arrives, the meal shows "Estimate ready, review", and the user opens the review screen to accept it. **Estimates are never accepted silently.**
+- **Failed estimates and manual retry (review comment 2):**
+  - **Automatic retries** back off between attempts: right away, then after 1 minute, then after 5 minutes.
+    - A "free limit reached" (rate-limit) response doesn't use up an attempt. It waits for the provider's retry time, or 1 hour if none is given.
+    - A rejected key, or a response that fails validation, fails at once with no automatic retry, because trying again won't help.
+  - **Failed meal row:** a failed meal shows **"Estimate failed: \<reason\>"** with three actions:
+    - **Retry**, which resets attempts and queues it again
+    - **Fill in manually**
+    - **Delete**
+  - **"Needs attention" strip:** shown on Today and on Fuel's day view whenever retryable meals exist ("1 meal waiting for an estimate · Retry all").
+  - **Retry window: meals logged within the last 24 hours.** This follows the owner's "current day only" rule, widened so a meal logged at 23:50 doesn't lose its retry at midnight.
+    - Older failed meals keep "Fill in manually" and "Delete" only, and they stop appearing in the strip.
+    - Their description and thumbnail stay, so they can still be filled in by hand.
 - **Manual entry:** at any time, add a meal or items with name and macros by hand. Status `manual`.
 - **Edit:** reopens the review screen. **Delete:** 10 s undo.
 - **Photo handling:** the photo is resized to a longest side of ≤ 1024 px (JPEG) for the AI call. A ≤ 256 px thumbnail is stored with the meal. The original isn't kept.
@@ -194,7 +219,7 @@ The prototype's journal model is kept: everything is an entry on a **local date*
 - **Offline:** everything except AI estimation and exercise images works in airplane mode.
 - **Data safety:**
   - No logged set or meal is lost when the app is killed or the phone restarts.
-  - Deletes are soft for 10 s (undo), then hard.
+  - Deletes can be undone for 10 s. After that, the row stays in the database as a tombstone (`deleted_at` set) and is hidden everywhere.
 - **Privacy:**
   - The only network traffic is to the chosen AI provider and to raw.githubusercontent.com for exercise images. No analytics, no crash reporting.
 - **Performance on the dev phone:**
@@ -223,6 +248,8 @@ The prototype's journal model is kept: everything is an entry on a **local date*
 | AC10 | Export produces valid JSON containing all tables and no API key | Unit test |
 | AC11 | `npm run check` (typecheck + lint + unit tests) passes | Command output |
 | AC12 | The repo contains no CSV, key or photo | Hook + `git ls-files` check |
+| AC13 | A failed estimate shows its reason and a working **Retry** for meals from the last 24 hours. Older failed meals offer only manual fill and delete. A rejected key doesn't retry automatically | Unit tests (queue rules) + on device |
+| AC14 | Every user-data row has `created_at`, `updated_at` and `deleted_at`. Deleted entries are tombstoned, not removed | Unit test (schema) |
 
 ## 7. Decisions Claude made (owner may override)
 1. **Hevy exercise names are kept as they are**, not mapped to library entries. Matching names to the library could merge the wrong exercises. Mapping can come later.
