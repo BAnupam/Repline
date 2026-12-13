@@ -1,0 +1,9 @@
+# Repline: never commit personal data or secrets
+*.csv
+.env*
+*.keystore
+*.jks
+# Native projects are generated (Expo CNG)
+app/android/
+app/ios/
+node_modules/
