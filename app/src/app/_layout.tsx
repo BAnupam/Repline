@@ -43,6 +43,7 @@ function Navigator() {
         <Stack.Screen name="settings/ai" options={{ title: 'AI estimates' }} />
         <Stack.Screen name="settings/import" options={{ title: 'Import from Hevy' }} />
         <Stack.Screen name="settings/about" options={{ title: 'About' }} />
+        <Stack.Screen name="settings/licenses" options={{ title: 'Open-source licences' }} />
       </Stack>
     </>
   );

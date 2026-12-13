@@ -8,6 +8,8 @@ A phone-first, offline training and food journal. `main` holds the HTML design p
 - `npm run deps`: SDK compatibility check, expo-doctor and outdated packages.
 - Android dev build (Windows path limit, plan.md B1): `robocopy . D:\rl\app /MIR /XD node_modules android ios .expo`, then in `D:\rl\app`: `npm ci` and, with `REPLINE_CXX_STAGING=D:/c` set (plan.md B8), `npx expo run:android --no-bundler` (ANDROID_HOME = `%LOCALAPPDATA%\Android\Sdk`). Run Metro (`npx expo start`) from this repo's `app/`.
 - `npx tsx scripts/verify-hevy.ts <csv>`: AC1 import proof against a Hevy export kept outside the repo.
+- `node scripts/build-notices.mjs`: regenerate `src/generated/notices.json` (licences of everything shipped). Run before every release build, and commit the result.
+- Release APK: signed with the key named in the user-level `~/.gradle/gradle.properties` (`REPLINE_STORE_FILE` and friends, see `plugins/with-release-signing.js`). Keystores and passwords never enter the repo. Publish APKs as GitHub Release assets, never as commits.
 - `npx expo install <pkg>`: the only way to add an Expo or React Native package. Other packages: `npm i <pkg>@latest`.
 
 ## Architecture (`app/src`)

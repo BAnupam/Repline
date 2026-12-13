@@ -75,5 +75,6 @@
         "react-native-worklets"
       ]
     }
-  }
+  },
+  "license": "MIT"
 }
