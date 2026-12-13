@@ -1,0 +1,7 @@
+{
+  "name": "repline-health",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Repline's Health Connect writer (exercise sessions and nutrition)",
+  "main": "index.js"
+}
