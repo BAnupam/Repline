@@ -47,17 +47,16 @@ An Android app the owner can install on their own phone and use **every day from
 - Reading data from Health Connect, Fitbit, Apple Health
 - AI coach chat, plan generation, reminders, social features, Google Sheets, web app
 
+## Decisions (owner answers, 2026-12-13)
+
+1. **AI provider:** test against a **free Gemini key** (Google AI Studio). The app's provider adapter should also allow OpenAI and Claude keys.
+2. **Pace:** the owner approves intent, spec and plan back to back today, aiming for v0.1 on the phone the same day.
+3. **Workout screen:** **both views.** The prototype's guided one-set-at-a-time screen is the default, with a toggle to a Hevy-style table of all sets.
+4. **Routines:** the Hevy import **creates reusable routines from named workouts** (e.g. "MON — Upper A | Chest & Back"). Starting one fills in last time's weights and reps.
+5. **Food and units:** AI prompts expect **Indian home cooking plus general food** (roti, dal, rice, sabzi, paneer; restaurant and packaged food). Units are metric.
+6. **Targets:** **optional, typed in by the owner** in Settings. Without targets, Today shows totals only. The app never calculates targets.
+7. **Meal photos:** **keep a compressed thumbnail** with the meal. The full-size photo isn't kept.
+
 ## Open questions
 
-1. **AI key.** A ChatGPT subscription doesn't include an API key. Meal estimation needs one of these:
-   - (a) a free Gemini key from Google AI Studio, which has free usage limits
-   - (b) OpenAI API billing, prepaid credit of about $5
-   - (c) Claude API billing
-
-   Which one? The app will support all three, but we'll test against yours.
-2. **Same-day use vs. the full process.** Each stage has an approval step. To use v0.1 today, the owner reviews the intent, spec and plan quickly in a row. Otherwise v0.1 lands tomorrow. Which do you prefer?
-3. **Workout screen style.** Should it be the prototype's guided one-set-at-a-time screen, or a Hevy-style table showing all sets of each exercise at once, which the owner already knows? Or guided by default with a table view available?
-4. **Routines.** The Hevy titles show a weekly split (e.g. "MON — Upper A | Chest & Back"). Should v0.1 create reusable routines from the imported history ("start Upper A again"), or only "repeat a past workout"?
-5. **Region and food.** Which country or cuisine should the AI prompts and examples expect (e.g. Indian home cooking such as roti, dal, rice), and what units: kg, grams, metric?
-6. **Daily targets.** Do you have your own calorie and protein targets to type in, or should targets be optional so the Today screen just shows totals?
-7. **Meal photos.** Should they be kept on the phone with the meal entry, or deleted after estimation to save space?
+None. Ready for the owner to accept.
