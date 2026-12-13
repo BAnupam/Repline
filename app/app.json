@@ -53,7 +53,8 @@
         }
       ],
       "./modules/repline-health/app.plugin.js",
-      "expo-asset"
+      "expo-asset",
+      "./plugins/with-cxx-staging.js"
     ],
     "experiments": {
       "typedRoutes": true,
