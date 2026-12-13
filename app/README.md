@@ -12,8 +12,8 @@ npx expo start         # Metro for the dev build on the phone
 ### Android builds on Windows
 React Native's native (CMake) builds exceed Windows' 260-character path limit when the project sits in a deep folder. Build the dev APK from a short-path mirror and keep running Metro here:
 ```powershell
-robocopy . D:\rl\app /MIR /XD node_modules android ios .expo
-cd D:\rl\app; npm ci; npx expo run:android --no-bundler
+powershell -File scripts/android-mirror.ps1
+cd D:\rl\app; npm ci; $env:REPLINE_CXX_STAGING='D:/c'; npx expo run:android --no-bundler
 ```
 Rebuild the mirror only when native dependencies or `app.json` change.
 
