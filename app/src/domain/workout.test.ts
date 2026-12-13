@@ -1,4 +1,4 @@
-import { carryForward, inferKind, lastTimeSets, LoggedSet, planSets, validateSet, volumeKg } from './workout';
+import { carryForward, inferKind, lastTimeSets, LoggedSet, planSets, routineFromWorkout, validateSet, volumeKg } from './workout';
 
 const set = (position: number, weightKg: number | null, reps: number | null, done = true, setType: LoggedSet['setType'] = 'normal'): LoggedSet => ({
   position,
@@ -69,5 +69,31 @@ describe('validateSet', () => {
     expect(validateSet('weight_reps', set(0, -5, 10))).toMatch(/zero or more/);
     expect(validateSet('weight_reps', set(0, 40, 2.5))).toMatch(/whole number/);
     expect(validateSet('weight_reps', set(0, 40, null))).toMatch(/reps/);
+  });
+});
+
+describe('routineFromWorkout (spec 0003, AC15)', () => {
+  it('keeps exercises in order with their completed sets as planned sets', () => {
+    const cardio: LoggedSet = { ...set(0, null, null), distanceM: 2100, durationS: 900 };
+    const r = routineFromWorkout([
+      { exerciseId: 'bench', sets: [set(0, 30, 10, true, 'warmup'), set(1, 40, 13), set(2, 40, null, false)] },
+      { exerciseId: 'skipped', sets: [set(0, 50, 8, false)] },
+      { exerciseId: 'empty', sets: [] },
+      { exerciseId: 'treadmill', sets: [cardio] },
+    ]);
+    expect(r).toEqual([
+      {
+        exerciseId: 'bench',
+        sets: [
+          { setType: 'warmup', weightKg: 30, reps: 10, distanceM: null, durationS: null },
+          { setType: 'normal', weightKg: 40, reps: 13, distanceM: null, durationS: null },
+        ],
+      },
+      { exerciseId: 'treadmill', sets: [{ setType: 'normal', weightKg: null, reps: null, distanceM: 2100, durationS: 900 }] },
+    ]);
+  });
+
+  it('returns nothing for a workout with no completed sets', () => {
+    expect(routineFromWorkout([{ exerciseId: 'bench', sets: [set(0, 40, 8, false)] }])).toEqual([]);
   });
 });

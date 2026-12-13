@@ -8,7 +8,7 @@ import { setSetting } from '@/data/repos/settings';
 import { addExercise, discardWorkout, finishWorkout, getRoutine, saveRoutine } from '@/data/repos/workouts';
 import { useMutate, useQuery, useSettings } from '@/data/store';
 import { formatClock, secondsBetween } from '@/domain/dates';
-import { isDone, volumeKg } from '@/domain/workout';
+import { isDone, routineFromWorkout, volumeKg } from '@/domain/workout';
 import { formatDuration, formatKg } from '@/features/common/format';
 import { useNow } from '@/features/common/hooks';
 import { ExercisePicker } from '@/features/train/ExercisePicker';
@@ -148,9 +148,7 @@ function Summary({ id }: { id: string }) {
   const { workout } = view.detail;
   const sets = view.detail.exercises.flatMap((e) => e.sets);
   const duration = workout.endedAt ? secondsBetween(workout.startedAt, new Date(workout.endedAt)) : null;
-  const routineExercises = view.detail.exercises
-    .filter((e) => e.sets.length)
-    .map((e) => ({ exerciseId: e.exerciseId, sets: e.sets.map((s) => ({ setType: s.setType, weightKg: s.weightKg, reps: s.reps, distanceM: s.distanceM, durationS: s.durationS })) }));
+  const routineExercises = routineFromWorkout(view.detail.exercises);
 
   const saveRoutineFrom = (update: boolean) => {
     mutate((ctx) => saveRoutine(ctx, update ? workout.routineId : null, workout.title, routineExercises));

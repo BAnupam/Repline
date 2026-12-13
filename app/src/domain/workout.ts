@@ -19,6 +19,21 @@ export interface LoggedSet extends SetValues {
 
 export const isDone = (s: { completedAt: string | null }) => s.completedAt !== null;
 
+/**
+ * A routine built from a workout (spec 0003): exercises in order that have a completed set,
+ * with their completed sets as planned sets.
+ */
+export function routineFromWorkout(
+  exercises: { exerciseId: string; sets: (SetValues & { completedAt: string | null })[] }[],
+): { exerciseId: string; sets: SetValues[] }[] {
+  return exercises
+    .map((e) => ({
+      exerciseId: e.exerciseId,
+      sets: e.sets.filter(isDone).map((s) => ({ setType: s.setType, weightKg: s.weightKg, reps: s.reps, distanceM: s.distanceM, durationS: s.durationS })),
+    }))
+    .filter((e) => e.sets.length > 0);
+}
+
 /** Which fields a set of this kind records. */
 export function fieldsFor(kind: ExerciseKind): ('weightKg' | 'reps' | 'distanceM' | 'durationS')[] {
   switch (kind) {

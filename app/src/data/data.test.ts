@@ -9,7 +9,7 @@ import { importHevyCsv } from './repos/hevy-import';
 import { attentionMeals, createPendingMeal, dayTotals, deleteMeal, dueJobs, getMeal, mealsForDate, saveMeal, updateJob } from './repos/meals';
 import { ensureDeviceId, getSetting, setSetting } from './repos/settings';
 import {
-  ActiveWorkoutExists, addExercise, addSet, completeSet, finishWorkout, getActiveWorkout, getWorkoutDetail, lastCompletedSetAt, listRoutines, listWorkouts, saveRoutine, startWorkout,
+  ActiveWorkoutExists, addExercise, deleteRoutine, addSet, completeSet, finishWorkout, getActiveWorkout, getRoutine, getWorkoutDetail, lastCompletedSetAt, listRoutines, listWorkouts, routineByName, saveRoutine, saveWorkoutAsRoutine, startWorkout,
 } from './repos/workouts';
 import { makeTestCtx } from './test-db';
 
@@ -156,5 +156,48 @@ describe('Health Connect outbox (AC8 rules)', () => {
       ['meal', 'm1', 'delete'],
       ['workout', 'w1', 'upsert'],
     ]);
+  });
+});
+
+describe('save a past workout as a routine (spec 0003)', () => {
+  const legDay = (ctx: ReturnType<typeof makeTestCtx>) => listWorkouts(ctx).find((w) => w.title === 'Leg day, "heavy"')!;
+
+  it('turns a one-off imported Hevy workout into a routine (AC15)', () => {
+    const ctx = makeTestCtx();
+    importHevyCsv(ctx, SAMPLE_HEVY_CSV);
+    expect(routineByName(ctx, 'Leg day, "heavy"')).toBeUndefined();
+
+    const w = legDay(ctx);
+    const id = saveWorkoutAsRoutine(ctx, w.id, null);
+    const r = getRoutine(ctx, id)!;
+    const detail = getWorkoutDetail(ctx, w.id)!;
+    expect(r.routine).toMatchObject({ name: 'Leg day, "heavy"', source: 'app' });
+    expect(r.exercises.map((e) => e.exerciseId)).toEqual(detail.exercises.filter((e) => e.sets.some((s) => s.completedAt)).map((e) => e.exerciseId));
+    expect(r.exercises[0].sets[0]).toMatchObject({ setType: 'normal', weightKg: 80, reps: 5 });
+    expect(routineByName(ctx, 'Leg day, "heavy"')?.id).toBe(id);
+  });
+
+  it('Replace keeps the routine id and swaps its sets; Save as new adds a second routine (AC16)', () => {
+    const ctx = makeTestCtx();
+    importHevyCsv(ctx, SAMPLE_HEVY_CSV);
+    const existing = routineByName(ctx, 'MON — Upper A | Chest & Back')!;
+    const older = listWorkouts(ctx).filter((w) => w.title === 'MON — Upper A | Chest & Back').sort((a, b) => a.startedAt.localeCompare(b.startedAt))[0];
+
+    const replaced = saveWorkoutAsRoutine(ctx, older.id, existing.id);
+    expect(replaced).toBe(existing.id);
+    const r = getRoutine(ctx, existing.id)!;
+    expect(r.exercises).toHaveLength(1);
+    expect(r.exercises[0].sets).toEqual([expect.objectContaining({ weightKg: 37.5, reps: 12 })]);
+
+    saveWorkoutAsRoutine(ctx, older.id, null);
+    expect(listRoutines(ctx).filter((x) => x.name === 'MON — Upper A | Chest & Back')).toHaveLength(2);
+  });
+
+  it('ignores deleted routines when looking up a name', () => {
+    const ctx = makeTestCtx();
+    importHevyCsv(ctx, SAMPLE_HEVY_CSV);
+    const id = saveWorkoutAsRoutine(ctx, legDay(ctx).id, null);
+    deleteRoutine(ctx, id);
+    expect(routineByName(ctx, 'Leg day, "heavy"')).toBeUndefined();
   });
 });
