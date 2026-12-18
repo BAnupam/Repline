@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta charset="utf-8"><title>Repline · Interface gallery</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#e9ebe7;color:#181b19;font:15px 'Segoe UI',sans-serif}
+main{margin:auto;max-width:1480px;padding:30px 3vw}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:26px}
+h1{font-size:30px;letter-spacing:-1.4px;margin:0}h1 span{font-weight:400;color:#70766e}
+a{color:inherit;text-decoration:none}header a{border-radius:25px;background:#191c18;color:#fff;padding:13px 18px;font-weight:600;font-size:13px}
+section{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(296px,100%),1fr));gap:34px 24px}
+article{width:100%;max-width:412px;margin:auto}
+article>a{display:flex;justify-content:space-between;margin:0 7px 12px;font-size:14px;font-weight:600}
+b{color:#687264;font-weight:400;margin-right:7px;font-variant-numeric:tabular-nums}
+iframe{display:block;box-shadow:0 0 0 1px #1423090d,0 8px 21px #111a0f0b;border:0;width:100%;aspect-ratio:390/844;border-radius:26px;background:#f7f8f5}
+@media(max-width:640px){main{padding:20px 13px}header a{padding:10px 13px}h1{font-size:24px}h1 span{display:none}}
+</style>
+<main><header><h1>Repline <span>/ Interface gallery</span></h1><a href="index.html">Open prototype ↗</a></header><section></section></main>
+<script>
+const list={appearance:'Appearance',today:'Today',train:'Training',session:'Live workout',fuel:'Fuel',meal:'Log a meal',checkin:'Recovery',progress:'Progress',roster:'Roster',coach:'Coach',history:'Journal',profile:'Profile',widgets:'Widgets',welcome:'Welcome'};
+document.querySelector('section').innerHTML=Object.entries(list).map(([key,title],i)=>`<article><a href="index.html#${key}"><span><b>${String(i+1).padStart(2,'0')}</b> ${title}</span>↗</a><iframe loading="lazy" title="${title}" src="index.html#${key}"></iframe></article>`).join('')
+</script></html>

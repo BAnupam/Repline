@@ -1,0 +1,5 @@
+node_modules/
+assets/studio/
+studio/scene.json
+.DS_Store
+*.log

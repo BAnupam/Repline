@@ -1,0 +1,30 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Repline / Design system</title><style>STYLES
+body{background:var(--bg)}main{max-width:1000px;margin:auto;padding:28px clamp(18px,5vw,60px) 64px;overflow:visible}
+header,.links{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}a{color:inherit;text-underline-offset:4px}
+section{padding:36px 0;border-top:1px solid var(--line)}.intro{display:grid;grid-template-columns:1fr auto;gap:25px;align-items:center;padding:58px 0}
+.intro img{width:clamp(78px,18vw,170px)}.intro h1{font-size:clamp(34px,6vw,70px);line-height:1.03;margin:12px 0}
+p{max-width:55ch;color:var(--dim);margin:10px 0 16px}h2{margin-bottom:16px}
+.spec{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}.sample{display:grid;gap:12px;align-content:start}.chiprow{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:9px}
+.chiprow i{display:block;height:56px;border-radius:14px;border:1px solid var(--line);margin:0 0 6px}
+code{display:block;font-size:12px;color:var(--dim)}.links{justify-content:flex-start;font-weight:650}.kicker{color:var(--dim)}
+@media(max-width:650px){.spec{grid-template-columns:1fr}.intro{padding:36px 0}.intro p{grid-column:1/-1}.intro img{align-self:start}}
+</style></head><body><main>
+<header>BRAND<a href="../index.html">Open prototype ↗</a></header>
+<div class="intro"><div><span class="kicker">Design system / 01</span><h1>Daily practice.<br>Visible progress.</h1></div><img alt="Repline app icon" src="brand/icon.svg"></div>
+<section><h2>Appearance</h2><div class="spec"><div id="options"></div><div class="sample card"><small>Live component sample</small><div class="between"><b class="rank row">Level 59</b><span class="squad">4 active</span></div><div class="segments">METER</div><small>13 / 14 XP · 1 XP to level 60</small><button class="primary fill" id="preview">Preview level up</button><button class="soft fill" id="reset">Reset preview</button></div></div></section>
+<section><h2>Colour roles</h2><p>Use the accent for selected controls and small rewards. Keep dark ink on pastel fills. The level sculpture gets lighter in dark mode.</p><div class="chiprow" id="roles"></div></section>
+<section class="spec"><div><h2>Type</h2><div class="sample"><h1>Today</h1><code>34 / 690 · Screen</code><h2>Daily overview</h2><code>21 / 680 · Section</code><h3>Check in</h3><code>16 / 660 · Label</code>Each date counts once.<small>15 / 400 · Body    ·    13 / 400 · Caption</small></div></div><div><h2>Layout</h2><p>Start at 390 × 844. Use 20 px gutters and 12 px between related cards. Use 24 px between sections. Keep the plus action centered in the dock.</p><div class="card"><b>20 px card radius</b><p>Keep one primary action within reach. Pair numbers with their units and show the next meaningful step.</p><small>15 px button radius · 27 px sheet corners</small></div></div></section>
+<section><h2>Brand assets</h2><p>Keep the R upright with at least a quarter of its width clear on every side. Use the standalone mark from 20 px. Use the peach-on-ink icon for launchers.</p><div class="links"><a href="brand/mark.svg">Mark</a><a href="brand/lockup.svg">Wordmark</a><a href="brand/lockup-light.svg">Reverse</a><a href="brand/icon-1024.png">App icon</a></div></section>
+<section><h2>Build with Repline</h2><div class="links"><a href="DESIGN.md">Agent guide</a><a href="tokens.json">JSON tokens</a><a href="tokens.css">CSS variables</a><a href="../gallery.html">Screen gallery</a></div></section>
+</main><script>COMMON
+const I=n=>icons[n]||'';
+document.querySelector('#options').innerHTML=appearance();
+function roles(){document.querySelector('#roles').innerHTML=Object.entries({...tokens.mode[root.dataset.mode],accent:tokens.accent[root.dataset.accent]}).map(([k,v])=>'<div><i style="background:'+v+'"></i><b>'+k+'</b><code>'+v+'</code></div>').join('')}
+new MutationObserver(roles).observe(root,{attributes:true});roles();
+function demo(up){
+ document.querySelector('.rank').textContent=up?'Level 60':'Level 59';
+ document.querySelector('.segments').innerHTML='<i class="got"></i>'.repeat(up?0:13)+'<i></i>'.repeat(up?14:1);
+ document.querySelector('.segments+small').textContent=up?'0 / 14 XP · Level up!':'13 / 14 XP · 1 XP to level 60';
+}
+document.querySelector('#preview').onclick=()=>demo(true);document.querySelector('#reset').onclick=()=>demo(false);demo(false);
+</script></body></html>

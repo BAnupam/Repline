@@ -1,0 +1,1 @@
+{"name":"repline-ui","private":true,"scripts":{"build":"node build.mjs","start":"node serve.mjs"},"devDependencies":{"@fontsource-variable/dm-sans":"^5.3.1","@resvg/resvg-js":"^2.6.2","esbuild":"^0.28.2","lucide-static":"^1.94.0","pngjs":"^7.0.0","three":"^0.187.0"}}
